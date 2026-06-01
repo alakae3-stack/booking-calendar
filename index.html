@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termin buchen</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+background:#f5f7fb;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:500px;
+background:white;
+border-radius:24px;
+padding:24px;
+box-shadow:0 10px 40px rgba(0,0,0,.08);
+}
+
+h1{
+font-size:28px;
+margin-bottom:8px;
+}
+
+.subtitle{
+color:#666;
+margin-bottom:24px;
+}
+
+.section-title{
+font-weight:600;
+margin-bottom:12px;
+margin-top:20px;
+}
+
+.dates{
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.date-btn{
+padding:14px;
+border:none;
+border-radius:14px;
+background:#f1f4f9;
+cursor:pointer;
+font-size:16px;
+transition:.2s;
+}
+
+.date-btn:hover{
+transform:translateY(-2px);
+}
+
+.date-btn.active{
+background:black;
+color:white;
+}
+
+.times{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin-top:10px;
+}
+
+.time-btn{
+padding:14px;
+border:none;
+border-radius:14px;
+background:#f1f4f9;
+cursor:pointer;
+font-size:15px;
+}
+
+.time-btn.active{
+background:black;
+color:white;
+}
+
+.time-btn.disabled{
+background:#e2e5ea;
+color:#999;
+cursor:not-allowed;
+}
+
+.book-btn{
+width:100%;
+margin-top:24px;
+padding:16px;
+border:none;
+border-radius:16px;
+background:black;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.success{
+display:none;
+margin-top:20px;
+padding:15px;
+border-radius:12px;
+background:#e9f8ee;
+color:#1c7c3d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Termin buchen</h1>
+<p class="subtitle">
+Wählen Sie ein Datum und eine Uhrzeit
+</p>
+
+<div class="section-title">
+Datum
+</div>
+
+<div class="dates" id="dates"></div>
+
+<div class="section-title">
+Verfügbare Zeiten
+</div>
+
+<div class="times" id="times"></div>
+
+<button class="book-btn" onclick="book()">
+Termin buchen
+</button>
+
+<div class="success" id="success">
+✅ Ihre Anfrage wurde erfolgreich gesendet.
+</div>
+
+</div>
+
+<script>
+
+let selectedDate = null;
+let selectedTime = null;
+
+const datesContainer = document.getElementById("dates");
+const timesContainer = document.getElementById("times");
+
+const occupiedSlots = [
+"10:00",
+"14:00"
+];
+
+for(let i=0;i<5;i++){
+
+const date=new Date();
+date.setDate(date.getDate()+i);
+
+const btn=document.createElement("button");
+
+btn.className="date-btn";
+
+btn.innerText=date.toLocaleDateString("de-DE",{
+weekday:"long",
+day:"numeric",
+month:"long"
+});
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".date-btn")
+.forEach(el=>el.classList.remove("active"));
+
+btn.classList.add("active");
+
+selectedDate=date;
+
+renderTimes();
+
+};
+
+datesContainer.appendChild(btn);
+
+}
+
+function renderTimes(){
+
+timesContainer.innerHTML="";
+
+for(let h=9;h<18;h++){
+
+const time=(h<10?"0":"")+h+":00";
+
+const btn=document.createElement("button");
+
+btn.innerText=time;
+
+btn.className="time-btn";
+
+if(occupiedSlots.includes(time)){
+
+btn.classList.add("disabled");
+
+}else{
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".time-btn")
+.forEach(el=>el.classList.remove("active"));
+
+btn.classList.add("active");
+
+selectedTime=time;
+
+};
+
+}
+
+timesContainer.appendChild(btn);
+
+}
+
+}
+
+function book(){
+
+if(!selectedDate || !selectedTime){
+
+alert("Bitte Datum und Uhrzeit wählen");
+
+return;
+
+}
+
+document.getElementById("success").style.display="block";
+
+}
+
+</script>
+
+</body>
+</html>
